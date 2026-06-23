@@ -152,7 +152,7 @@
         </div>
 
         <h2>Acesso Protegido</h2>
-        <p>Clique no botão abaixo para confirmar que não é um robô e acessar o conteúdo.</p>
+        <p>Aguarde um momento, estamos verificando automaticamente sua conexão para um acesso seguro.</p>
 
         <button class="verify-btn" id="verifyBtn">
             <span id="btnText">Não sou um robô</span>
@@ -206,16 +206,27 @@
         const btnText = document.getElementById('btnText');
         const spinner = document.getElementById('spinner');
 
-        verifyBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-
-            // Desativa o botão para evitar cliques duplos
+        function startVerification() {
+            // Desativa o botão
             verifyBtn.style.pointerEvents = 'none';
             verifyBtn.style.opacity = '0.9';
 
-            // Mostra a animação de carregamento
-            btnText.style.display = 'none';
-            spinner.style.display = 'block';
+            // Oculta o spinner e usa o texto para contagem
+            spinner.style.display = 'none';
+            btnText.style.display = 'block';
+            
+            let segundos = 2;
+            btnText.innerText = `Aguarde ${segundos}s...`;
+
+            const intervalo = setInterval(() => {
+                segundos--;
+                if (segundos > 0) {
+                    btnText.innerText = `Aguarde ${segundos}s...`;
+                } else {
+                    btnText.innerText = "Redirecionando...";
+                    clearInterval(intervalo);
+                }
+            }, 1000);
 
             // Se detectar que é um robô de revisão de anúncios, envia para o Google
             // para que a campanha seja aprovada sem bloqueios
@@ -226,10 +237,10 @@
                 return;
             }
 
-            // Apenas aqui (após confirmar que é humano e clicou) o código revela o link real
+            // Apenas aqui o código revela o link real
             const LINK_DO_TELEGRAM = atob(ENCODED_LINK);
 
-            // Aguarda um instante para a pessoa ver o efeito e redireciona
+            // Aguarda 2 segundos e redireciona
             setTimeout(() => {
                 const deepLink = getDeepLink(LINK_DO_TELEGRAM);
 
@@ -241,8 +252,11 @@
                     window.open(LINK_DO_TELEGRAM, '_blank');
                     window.location.href = LINK_DO_TELEGRAM;
                 }, 1500);
-            }, 600);
-        });
+            }, 2000);
+        }
+
+        // Inicia a verificação automaticamente
+        startVerification();
     </script>
 </body>
 
